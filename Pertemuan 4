@@ -1,0 +1,210 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyMjAvuwS6ssJmL/PmGef/8a",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/mufidakhoirina/DeepLearning/blob/main/Pertemuan%204\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "ZnQyCuA2-yoG",
+        "outputId": "35fc58a1-3f0f-4438-d246-31e6b3157cc7"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "--- Langkah 1: Data dan Model Sederhana ---\n",
+            "Linear(in_features=3, out_features=1, bias=True)\n"
+          ]
+        }
+      ],
+      "source": [
+        "import torch\n",
+        "import torch.nn as nn\n",
+        "print(\"--- Langkah 1: Data dan Model Sederhana ---\")\n",
+        "model = nn.Linear(3,1)\n",
+        "print (model)"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "print(\"\\n--- Langkah 2: Forward Pass dan Aktivasi ---\")\n",
+        "# Ambil 1 data contoh (rumah pertama)\n",
+        "X = torch.tensor([[60.0, 2.0, 15.0]])\n",
+        "z = model(X)\n",
+        "pred = torch.relu(z)\n",
+        "\n",
+        "print(\"Nilai z (sebelum aktivasi: )\", z)\n",
+        "print(\"Nilai pred (setelah aktivasi: )\", pred)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "R8geN1uq_iXa",
+        "outputId": "f8148a0f-b29a-40bd-d0e7-51cc409324e7"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "\n",
+            "--- Langkah 2: Forward Pass dan Aktivasi ---\n",
+            "Nilai z (sebelum aktivasi: ) tensor([[-30.6672]], grad_fn=<AddmmBackward0>)\n",
+            "Nilai pred (setelah aktivasi: ) tensor([[0.]], grad_fn=<ReluBackward0>)\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "print(\"\\n--- Langkah 3: Prediksi, Target, dan Loss ---\")\n",
+        "# Target harga rumah pertama (juta rupiah)\n",
+        "target = torch.tensor([[600.0]])  # bentuk [1, 1]\n",
+        "\n",
+        "# Hitung loss (MSE)\n",
+        "criterion = nn.MSELoss()\n",
+        "loss = criterion(pred, target)\n",
+        "\n",
+        "print(\"Prediksi:\", pred.item())\n",
+        "print(\"Target  :\", target.item())\n",
+        "print(\"Nilai loss (MSE):\", loss.item())"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "DbtXqxJmAuRg",
+        "outputId": "66ce0cb1-dab7-4516-8b9d-eee487bace51"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "\n",
+            "--- Langkah 3: Prediksi, Target, dan Loss ---\n",
+            "Prediksi: 0.0\n",
+            "Target  : 600.0\n",
+            "Nilai loss (MSE): 360000.0\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "print(\"\\n--- Langkah 4: Backward Pass: Menghitung Gradient ---\")\n",
+        "# Reset gradient lama\n",
+        "model.zero_grad()\n",
+        "loss.backward()\n",
+        "print(\"Gradient weight (dL/dW):\")\n",
+        "print(model.weight.grad)\n",
+        "print(\"Gradient bias (dL/db):\")\n",
+        "print(model.bias.grad)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "dc5ZrJ2A_Qlh",
+        "outputId": "19f1d781-0794-4c3f-baad-b5de44d3811a"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "\n",
+            "--- Langkah 4: Backward Pass: Menghitung Gradient ---\n",
+            "Gradient weight (dL/dW):\n",
+            "tensor([[0., 0., 0.]])\n",
+            "Gradient bias (dL/db):\n",
+            "tensor([0.])\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "print(\"\\n--- Langkah 5: Update Parameter (Satu Langkah) ---\")\n",
+        "# Menggunakan optimizer SGD\n",
+        "optimizer = torch.optim.SGD(model.parameters(), lr=0.01)\n",
+        "\n",
+        "print(\"Weight sebelum update:\", model.weight.data)\n",
+        "print(\"Bias sebelum update  :\", model.bias.data)\n",
+        "\n",
+        "optimizer.step()\n",
+        "\n",
+        "print(\"Weight setelah update:\", model.weight.data)\n",
+        "print(\"Bias setelah update  :\", model.bias.data)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "BK08g4ha_5H0",
+        "outputId": "8b580c4a-7226-48cf-e9dc-09cef0c36cdd"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "\n",
+            "--- Langkah 5: Update Parameter (Satu Langkah) ---\n",
+            "Weight sebelum update: tensor([[-0.4434,  0.4584, -0.3125]])\n",
+            "Bias sebelum update  : tensor([-0.2904])\n",
+            "Weight setelah update: tensor([[-0.4434,  0.4584, -0.3125]])\n",
+            "Bias setelah update  : tensor([-0.2904])\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "Pada Langkah 5, hasil eksekusi menunjukkan bahwa nilai weight ([[-0.4434, 0.4584, -0.3125]]) dan bias ([-0.2904]) tetap konstan sebelum dan sesudah dilakukan satu langkah pembaruan parameter. Hal ini mengindikasikan bahwa selisih pembaruan bernilai nol atau sangat kecil sehingga tidak memengaruhi empat angka di belakang koma. Secara teoritis, kondisi ini dapat disebabkan oleh gradien yang bernilai nol selama proses backpropagation (misalnya akibat fenomena dying ReLU ketika input bernilai negatif) atau penggunaan nilai learning rate yang sangat kecil."
+      ],
+      "metadata": {
+        "id": "xLpflr-L0qn_"
+      }
+    }
+  ]
+}
