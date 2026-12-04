@@ -4,7 +4,7 @@
   "metadata": {
     "colab": {
       "provenance": [],
-      "authorship_tag": "ABX9TyNr3STs3Sku4mvXj6fwPkEt",
+      "authorship_tag": "ABX9TyMB7SNVeF9NmmwS8VNBWkWY",
       "include_colab_link": true
     },
     "kernelspec": {
@@ -33,7 +33,82 @@
         "id": "7hiMsoX2sfb8"
       },
       "outputs": [],
-      "source": []
+      "source": [
+        "import torch\n",
+        "import torch.nn as nn\n",
+        "torch.manual_seed(42)\n",
+        "X_train = torch.randn(100, 3)\n",
+        "y_train = torch.randn(100, 1)"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# 1. Definisi model (3 input -> 1 output)\n",
+        "model = nn.Sequential(\n",
+        "    nn.Linear(3, 16),   # input: 3, hidden: 16\n",
+        "    nn.ReLU(),\n",
+        "    nn.Linear(16, 1),\n",
+        ")"
+      ],
+      "metadata": {
+        "id": "9gVW381w2pP_"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# 2. Loss function dan optimizer\n",
+        "criterion = nn.MSELoss()                    # fungsi loss (MSE)\n",
+        "optimizer = torch.optim.Adam(model.parameters(), lr=0.001)"
+      ],
+      "metadata": {
+        "id": "_AZTswex2uJe"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# 3. Training loop\n",
+        "for epoch in range(200):\n",
+        "    optimizer.zero_grad()               # (1) reset gradien\n",
+        "    y_pred = model(X_train)             # forward\n",
+        "    loss = criterion(y_pred, y_train)   # hitung loss\n",
+        "    loss.backward()                     # (2) backward: hitung gradien\n",
+        "    optimizer.step()                    # (3) update parameter\n",
+        "    if (epoch+1) % 20 == 0:\n",
+        "        print(f\"Epoch {epoch+1:3d} | Loss: {loss.item():.4f}\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "8ogzIaBX21Lw",
+        "outputId": "1c4244f5-f821-4e73-8506-4052b4179b0f"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Epoch  20 | Loss: 0.9322\n",
+            "Epoch  40 | Loss: 0.9256\n",
+            "Epoch  60 | Loss: 0.9205\n",
+            "Epoch  80 | Loss: 0.9152\n",
+            "Epoch 100 | Loss: 0.9097\n",
+            "Epoch 120 | Loss: 0.9039\n",
+            "Epoch 140 | Loss: 0.8970\n",
+            "Epoch 160 | Loss: 0.8897\n",
+            "Epoch 180 | Loss: 0.8831\n",
+            "Epoch 200 | Loss: 0.8773\n"
+          ]
+        }
+      ]
     }
   ]
 }
