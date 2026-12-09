@@ -234,7 +234,6 @@
         "plt.grid(True)\n",
         "plt.show()\n",
         "\n",
-        "# 5. Simpan model terbaik (Adam) untuk digunakan di Praktikum 6\n",
         "torch.save(model_adam, \"model_harga_rumah.pth\")\n",
         "print(\"Model berhasil disimpan ke 'model_harga_rumah.pth'\")"
       ],
